@@ -15,13 +15,13 @@ public enum AuthorizationErrorCode implements ErrorCode {
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.COMMON,
             ErrorNumber.of(400),
-            "登录失败，用户名或密码错误"),
+            ""),
 
     LOGOUT_FAILED(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.COMMON,
             ErrorNumber.of(500),
-            "退出失败，未获取到有效的用户信息"),
+            ""),
 
     ;
 
@@ -41,10 +41,7 @@ public enum AuthorizationErrorCode implements ErrorCode {
     private final ErrorNumber errorNumber;
 
     /**
-     * 人类可读的错误消息。
-     * <p>
-     * 应提供足够的排错上下文信息，同时确保可以安全暴露给客户端。
-     * </p>
+     * 国际化消息 Key，对应 messages*.properties 中的文案键。
      */
-    private final String message;
+    private final String messageKey;
 }

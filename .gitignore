@@ -170,4 +170,5 @@ target
 *-dev.yml
 .env.*
 !.env.example
+env.local
 *.iml
