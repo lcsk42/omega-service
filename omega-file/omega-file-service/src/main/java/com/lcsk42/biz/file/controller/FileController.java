@@ -5,6 +5,7 @@ import com.lcsk42.biz.file.model.convert.FileConverter;
 import com.lcsk42.biz.file.model.dto.FileMetadataDTO;
 import com.lcsk42.biz.file.model.po.FilePO;
 import com.lcsk42.biz.file.model.vo.FileVO;
+import jakarta.validation.Valid;
 import com.lcsk42.biz.file.service.FileService;
 import com.lcsk42.frameworks.starter.common.util.IdUtil;
 import com.lcsk42.frameworks.starter.log.core.annotation.Log;
@@ -143,7 +144,7 @@ public class FileController {
     @Log
     @PutMapping("/file-metadata")
     @Operation(summary = "更新文件元数据", description = "更新现有文件的元数据")
-    public FilePO updateFileMetadata(@RequestBody FileMetadataDTO fileMetadataDTO) {
-        return fileService.updateFileMetadata(fileMetadataDTO);
+    public FileVO updateFileMetadata(@Valid @RequestBody FileMetadataDTO fileMetadataDTO) {
+        return FileConverter.INSTANCE.toT(fileService.updateFileMetadata(fileMetadataDTO));
     }
 }

@@ -1,12 +1,12 @@
 package com.lcsk42.biz.cs.controller;
 
-import com.lcsk42.biz.cs.model.ChatConfigPO;
 import com.lcsk42.biz.cs.model.convert.ChatConfigConverter;
 import com.lcsk42.biz.cs.model.dto.ChatConfigDTO;
 import com.lcsk42.biz.cs.model.vo.ChatConfigVO;
 import com.lcsk42.biz.cs.service.ChatConfigService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,9 +32,7 @@ public class ChatConfigController {
 
     @PutMapping
     @Operation(summary = "会话配置信息(修改)", description = "修改回话配置信息")
-    public ChatConfigVO update(@RequestBody ChatConfigDTO chatConfigDTO) {
-        ChatConfigPO po = ChatConfigConverter.INSTANCE.toP(chatConfigDTO);
-        ChatConfigPO updatePO = chatConfigService.update(po);
-        return ChatConfigConverter.INSTANCE.toV(updatePO);
+    public ChatConfigVO update(@Valid @RequestBody ChatConfigDTO chatConfigDTO) {
+        return ChatConfigConverter.INSTANCE.toV(chatConfigService.update(chatConfigDTO));
     }
 }

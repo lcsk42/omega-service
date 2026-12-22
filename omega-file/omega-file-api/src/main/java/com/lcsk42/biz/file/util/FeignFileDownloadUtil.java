@@ -4,6 +4,7 @@ import feign.Response;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
 import org.springframework.http.HttpHeaders;
 
@@ -12,6 +13,7 @@ import java.io.InputStream;
 import java.util.Collection;
 import java.util.Map;
 
+@Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class FeignFileDownloadUtil {
     public static void writeToResponse(
@@ -19,6 +21,7 @@ public final class FeignFileDownloadUtil {
             HttpServletResponse response) throws IOException {
 
         if (feignResponse == null) {
+            log.warn("文件服务下载接口无响应");
             response.sendError(
                     HttpServletResponse.SC_BAD_GATEWAY,
                     "文件服务无响应");
@@ -29,9 +32,10 @@ public final class FeignFileDownloadUtil {
             int status = closeableResponse.status();
 
             if (status < 200 || status >= 300) {
+                log.warn("文件下载失败，下游服务状态码：{}", status);
                 response.sendError(
                         HttpServletResponse.SC_BAD_GATEWAY,
-                        "文件下载失败，下游服务状态码：" + status);
+                        "文件下载失败");
                 return;
             }
 

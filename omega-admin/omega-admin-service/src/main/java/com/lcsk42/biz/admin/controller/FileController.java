@@ -3,7 +3,6 @@ package com.lcsk42.biz.admin.controller;
 import com.lcsk42.biz.file.client.FileClient;
 import com.lcsk42.biz.file.common.enums.BizSourceEnum;
 import com.lcsk42.biz.file.model.dto.FileMetadataDTO;
-import com.lcsk42.biz.file.model.po.FilePO;
 import com.lcsk42.biz.file.model.vo.FileVO;
 import com.lcsk42.biz.file.util.FeignFileDownloadUtil;
 import com.lcsk42.frameworks.starter.common.util.IdUtil;
@@ -12,6 +11,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
@@ -135,7 +135,7 @@ public class FileController {
     @Log
     @PutMapping("/file-metadata")
     @Operation(summary = "更新文件元数据", description = "更新现有文件的元数据")
-    public FilePO updateFileMetadata(@RequestBody FileMetadataDTO fileMetadataDTO) {
+    public FileVO updateFileMetadata(@Valid @RequestBody FileMetadataDTO fileMetadataDTO) {
         return fileClient.updateFileMetadata(fileMetadataDTO);
     }
 }

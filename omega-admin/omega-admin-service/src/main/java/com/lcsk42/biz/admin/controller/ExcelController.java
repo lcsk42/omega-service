@@ -40,7 +40,7 @@ public class ExcelController {
                 .localDateTime(LocalDateTime.now())
                 .localDate(LocalDate.now())
                 .localTime(LocalTime.now())
-                .longNumber(99999999999999999L)
+                .longNumber(1234567890123L)
                 .build();
         return Collections.singletonList(excelVO);
     }

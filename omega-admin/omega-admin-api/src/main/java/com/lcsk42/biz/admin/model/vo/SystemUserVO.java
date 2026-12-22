@@ -35,12 +35,6 @@ public class SystemUserVO {
     @Schema(description = "头像")
     private String avatar;
 
-    @Schema(description = "密码")
-    private String password;
-
-    @Schema(description = "密码盐值")
-    private String salt;
-
     @Schema(description = "是否系统内置用户")
     private Boolean internal;
 

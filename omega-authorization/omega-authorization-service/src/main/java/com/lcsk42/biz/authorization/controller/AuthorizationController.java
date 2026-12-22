@@ -5,6 +5,7 @@ import com.lcsk42.biz.authorization.model.vo.TokenVO;
 import com.lcsk42.biz.authorization.service.AuthorizationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,7 +22,7 @@ public class AuthorizationController {
 
     @PostMapping("/login")
     @Operation(summary = "登录并创建 Token")
-    public TokenVO login(@RequestBody UserLoginDTO userLoginDTO) {
+    public TokenVO login(@Valid @RequestBody UserLoginDTO userLoginDTO) {
         return authorizationService.createToken(userLoginDTO);
     }
 

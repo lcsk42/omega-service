@@ -26,16 +26,20 @@ public class SystemOrgPO {
     private Long id;
 
     @Schema(description = "编码")
-    private String orgCode;
+    private Long orgCode;
 
     @Schema(description = "名称")
-    private String orgNameEnglish;
+    private String orgName;
 
     @Schema(description = "名称英文")
+    private String orgNameEnglish;
+
+    @Schema(description = "简称")
     private String orgAbbreviation;
 
+    @TableField("org_letter_code")
     @Schema(description = "简称英文")
-    private String orgLetter_code;
+    private String orgLetterCode;
 
     @Schema(description = "显示顺序")
     private Integer sortOrder;
@@ -51,5 +55,4 @@ public class SystemOrgPO {
     @TableField(fill = FieldFill.INSERT_UPDATE)
     @Schema(description = "更新时间")
     private LocalDateTime updateTime;
-
 }

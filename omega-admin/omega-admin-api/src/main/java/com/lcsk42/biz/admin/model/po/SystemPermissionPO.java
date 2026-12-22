@@ -29,7 +29,7 @@ public class SystemPermissionPO {
     private String permissionCode;
 
     @Schema(description = "权限名称")
-    private String permissionMame;
+    private String permissionName;
 
     @Schema(description = "类型")
     private PermissionTypeEnum permissionType;

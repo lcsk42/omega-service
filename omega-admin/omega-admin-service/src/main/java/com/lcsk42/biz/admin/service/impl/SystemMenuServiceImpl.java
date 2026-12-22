@@ -1,10 +1,12 @@
 package com.lcsk42.biz.admin.service.impl;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.lcsk42.biz.admin.common.exception.AdminErrorCode;
 import com.lcsk42.biz.admin.mapper.SystemMenuMapper;
 import com.lcsk42.biz.admin.model.dto.SystemMenuDTO;
 import com.lcsk42.biz.admin.model.po.SystemMenuPO;
 import com.lcsk42.biz.admin.service.SystemMenuService;
+import com.lcsk42.biz.admin.util.PageUtils;
 import com.lcsk42.frameworks.starter.database.mybatisplus.service.impl.ServiceImpl;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,8 @@ public class SystemMenuServiceImpl extends ServiceImpl<SystemMenuMapper, SystemM
     @Override
     public Page<SystemMenuPO> page(SystemMenuDTO systemMenuDTO) {
         return lambdaQuery()
+                .eq(systemMenuDTO.getParentId() != null, SystemMenuPO::getParentId,
+                        systemMenuDTO.getParentId())
                 .like(StringUtils.isNotBlank(systemMenuDTO.getMenuName()),
                         SystemMenuPO::getMenuName, systemMenuDTO.getMenuName())
                 .like(StringUtils.isNotBlank(systemMenuDTO.getPath()), SystemMenuPO::getPath,
@@ -27,6 +31,34 @@ public class SystemMenuServiceImpl extends ServiceImpl<SystemMenuMapper, SystemM
                         systemMenuDTO.getFrame())
                 .eq(Objects.nonNull(systemMenuDTO.getCache()), SystemMenuPO::getCache,
                         systemMenuDTO.getCache())
-                .page(Page.of(systemMenuDTO.getCurrent(), systemMenuDTO.getSize()));
+                .orderByAsc(SystemMenuPO::getSortOrder)
+                .page(new Page<>(PageUtils.current(systemMenuDTO), PageUtils.size(systemMenuDTO)));
+    }
+
+    @Override
+    public SystemMenuPO create(SystemMenuPO systemMenuPO) {
+        systemMenuPO.setId(null);
+        save(systemMenuPO);
+        return getById(systemMenuPO.getId());
+    }
+
+    @Override
+    public SystemMenuPO update(SystemMenuPO systemMenuPO) {
+        if (systemMenuPO.getId() == null) {
+            throw AdminErrorCode.ID_REQUIRED.toException();
+        }
+        if (getById(systemMenuPO.getId()) == null) {
+            throw AdminErrorCode.MENU_NOT_FOUND.toException();
+        }
+        updateById(systemMenuPO);
+        return getById(systemMenuPO.getId());
+    }
+
+    @Override
+    public boolean delete(Long id) {
+        if (getById(id) == null) {
+            throw AdminErrorCode.MENU_NOT_FOUND.toException();
+        }
+        return removeById(id);
     }
 }

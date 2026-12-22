@@ -15,13 +15,19 @@ public enum AuthorizationErrorCode implements ErrorCode {
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.COMMON,
             ErrorNumber.of(400),
-            ""),
+            "error.authorization.login-failed"),
+
+    LOGIN_LOCKED(
+            ErrorSourceEnum.CLIENT,
+            BusinessDomainEnum.COMMON,
+            ErrorNumber.of(429),
+            "error.authorization.login-locked"),
 
     LOGOUT_FAILED(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.COMMON,
             ErrorNumber.of(500),
-            ""),
+            "error.authorization.logout-failed"),
 
     ;
 

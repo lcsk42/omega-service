@@ -15,7 +15,7 @@ spring:
 
 framework:
   gateway:
-    validate-token: false
+    validate-token: ${FRAMEWORK_GATEWAY_VALIDATE_TOKEN:true}
     token-secret: ${FRAMEWORK_GATEWAY_TOKEN_SECRET}
     allow-list:
       - method: POST

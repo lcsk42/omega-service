@@ -14,10 +14,20 @@ import org.springframework.stereotype.Service;
 public class ChatRecordServiceImpl
         extends ServiceImpl<ChatRecordMapper, ChatRecordPO>
         implements ChatRecordService {
+
+    private static final long DEFAULT_PAGE_SIZE = 10L;
+    private static final long MAX_PAGE_SIZE = 100L;
+
     @Override
     public Page<ChatRecordPO> page(ChatRecordPageDTO chatRecordPageDTO) {
+        long current = chatRecordPageDTO.getCurrent() == null || chatRecordPageDTO.getCurrent() < 1
+                ? 1L
+                : chatRecordPageDTO.getCurrent();
+        long size = chatRecordPageDTO.getSize() == null || chatRecordPageDTO.getSize() < 1
+                ? DEFAULT_PAGE_SIZE
+                : Math.min(chatRecordPageDTO.getSize(), MAX_PAGE_SIZE);
         return lambdaQuery()
                 .orderByDesc(ChatRecordPO::getCreateTime)
-                .page(new Page<>(chatRecordPageDTO.getCurrent(), chatRecordPageDTO.getSize()));
+                .page(new Page<>(current, size));
     }
 }

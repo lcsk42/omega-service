@@ -4,7 +4,6 @@ import com.lcsk42.biz.file.client.fallback.FileClientFallbackFactory;
 import com.lcsk42.biz.file.common.constant.FileConstant;
 import com.lcsk42.biz.file.common.enums.BizSourceEnum;
 import com.lcsk42.biz.file.model.dto.FileMetadataDTO;
-import com.lcsk42.biz.file.model.po.FilePO;
 import com.lcsk42.biz.file.model.vo.FileVO;
 import feign.Response;
 import io.swagger.v3.oas.annotations.Operation;
@@ -77,5 +76,5 @@ public interface FileClient {
 
     @PutMapping("/file-metadata")
     @Operation(summary = "更新文件元数据", description = "更新现有文件的元数据")
-    FilePO updateFileMetadata(@RequestBody FileMetadataDTO fileMetadataDTO);
+    FileVO updateFileMetadata(@RequestBody FileMetadataDTO fileMetadataDTO);
 }

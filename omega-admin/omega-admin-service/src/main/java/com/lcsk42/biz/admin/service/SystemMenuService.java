@@ -8,4 +8,10 @@ import com.lcsk42.frameworks.starter.database.mybatisplus.service.IService;
 public interface SystemMenuService extends IService<SystemMenuPO> {
 
     Page<SystemMenuPO> page(SystemMenuDTO systemMenuDTO);
+
+    SystemMenuPO create(SystemMenuPO systemMenuPO);
+
+    SystemMenuPO update(SystemMenuPO systemMenuPO);
+
+    boolean delete(Long id);
 }

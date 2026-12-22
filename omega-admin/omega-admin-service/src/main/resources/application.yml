@@ -3,6 +3,10 @@ spring:
     name: omega-admin-service
   profiles:
     active: dev
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
   datasource:
     driver-class-name: ${SPRING_DATASOURCE_DRIVER_CLASS_NAME}
     url: ${SPRING_DATASOURCE_URL}
@@ -17,10 +21,14 @@ spring:
     nacos:
       discovery:
         server-addr: ${SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR:127.0.0.1:8848}
-        username: ${SPRING_CLOUD_NACOS_DISCOVERY_USERNAME:nacos}
-        password: ${SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD:nacos}
+        username: ${SPRING_CLOUD_NACOS_DISCOVERY_USERNAME}
+        password: ${SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD}
 
 framework:
+  security:
+    xss:
+      enabled: true
+      mode: escape
   log:
     access-log:
       enabled: true
