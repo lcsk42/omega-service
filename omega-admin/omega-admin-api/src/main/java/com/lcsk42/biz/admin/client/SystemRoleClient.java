@@ -2,7 +2,13 @@ package com.lcsk42.biz.admin.client;
 
 import com.lcsk42.biz.admin.client.fallback.SystemRoleClientFallbackFactory;
 import com.lcsk42.biz.admin.common.constant.AdminConstant;
+import com.lcsk42.biz.admin.model.dto.SystemMenuIdsDTO;
+import com.lcsk42.biz.admin.model.dto.SystemOrgIdsDTO;
+import com.lcsk42.biz.admin.model.dto.SystemPermissionIdsDTO;
 import com.lcsk42.biz.admin.model.dto.SystemRoleDTO;
+import com.lcsk42.biz.admin.model.vo.SystemMenuVO;
+import com.lcsk42.biz.admin.model.vo.SystemOrgVO;
+import com.lcsk42.biz.admin.model.vo.SystemPermissionVO;
 import com.lcsk42.biz.admin.model.vo.SystemRoleVO;
 import com.lcsk42.frameworks.starter.convention.model.response.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
@@ -14,6 +20,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+
+import java.util.List;
 
 @FeignClient(name = AdminConstant.SERVICE_NAME,
         path = "/role",
@@ -40,4 +48,31 @@ public interface SystemRoleClient {
     @DeleteMapping("/{id}")
     @Operation(summary = "删除角色", description = "根据 ID 删除角色")
     Boolean delete(@PathVariable Long id);
+
+    @GetMapping("/{id}/menus")
+    @Operation(summary = "查询角色菜单", description = "查询角色已绑定菜单")
+    List<SystemMenuVO> listMenus(@PathVariable Long id);
+
+    @PutMapping("/{id}/menus")
+    @Operation(summary = "绑定角色菜单", description = "全量替换角色绑定菜单")
+    List<SystemMenuVO> assignMenus(@PathVariable Long id,
+            @RequestBody SystemMenuIdsDTO systemMenuIdsDTO);
+
+    @GetMapping("/{id}/permissions")
+    @Operation(summary = "查询角色权限", description = "查询角色已绑定权限")
+    List<SystemPermissionVO> listPermissions(@PathVariable Long id);
+
+    @PutMapping("/{id}/permissions")
+    @Operation(summary = "绑定角色权限", description = "全量替换角色绑定权限")
+    List<SystemPermissionVO> assignPermissions(@PathVariable Long id,
+            @RequestBody SystemPermissionIdsDTO systemPermissionIdsDTO);
+
+    @GetMapping("/{id}/orgs")
+    @Operation(summary = "查询角色自定义数据范围组织", description = "查询 CUSTOM 数据范围角色绑定的组织")
+    List<SystemOrgVO> listOrgs(@PathVariable Long id);
+
+    @PutMapping("/{id}/orgs")
+    @Operation(summary = "绑定角色自定义数据范围组织", description = "全量替换角色自定义数据范围组织")
+    List<SystemOrgVO> assignOrgs(@PathVariable Long id,
+            @RequestBody SystemOrgIdsDTO systemOrgIdsDTO);
 }

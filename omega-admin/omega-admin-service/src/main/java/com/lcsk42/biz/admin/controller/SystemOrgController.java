@@ -49,6 +49,7 @@ public class SystemOrgController {
         if (systemOrgPO == null) {
             throw AdminErrorCode.ORG_NOT_FOUND.toException();
         }
+        systemOrgService.assertOrgAccessible(id);
         return SystemOrgConverter.INSTANCE.toV(systemOrgPO);
     }
 

@@ -25,6 +25,9 @@ public class SystemOrgPO {
     @Schema(description = "主键")
     private Long id;
 
+    @Schema(description = "父组织ID")
+    private Long parentId;
+
     @Schema(description = "编码")
     private Long orgCode;
 

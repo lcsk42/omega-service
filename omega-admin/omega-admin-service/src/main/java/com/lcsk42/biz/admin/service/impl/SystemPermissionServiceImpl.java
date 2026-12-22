@@ -1,20 +1,28 @@
 package com.lcsk42.biz.admin.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lcsk42.biz.admin.common.exception.AdminErrorCode;
 import com.lcsk42.biz.admin.mapper.SystemPermissionMapper;
+import com.lcsk42.biz.admin.mapper.SystemRolePermissionMapper;
 import com.lcsk42.biz.admin.model.dto.SystemPermissionDTO;
 import com.lcsk42.biz.admin.model.po.SystemPermissionPO;
+import com.lcsk42.biz.admin.model.po.SystemRolePermissionPO;
 import com.lcsk42.biz.admin.service.SystemPermissionService;
 import com.lcsk42.biz.admin.util.PageUtils;
 import com.lcsk42.frameworks.starter.database.mybatisplus.service.impl.ServiceImpl;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class SystemPermissionServiceImpl
         extends ServiceImpl<SystemPermissionMapper, SystemPermissionPO>
         implements SystemPermissionService {
+
+    private final SystemRolePermissionMapper systemRolePermissionMapper;
 
     @Override
     public Page<SystemPermissionPO> page(SystemPermissionDTO systemPermissionDTO) {
@@ -63,10 +71,13 @@ public class SystemPermissionServiceImpl
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public boolean delete(Long id) {
         if (getById(id) == null) {
             throw AdminErrorCode.PERMISSION_NOT_FOUND.toException();
         }
+        systemRolePermissionMapper.delete(new LambdaQueryWrapper<SystemRolePermissionPO>()
+                .eq(SystemRolePermissionPO::getPermissionId, id));
         return removeById(id);
     }
 

@@ -17,6 +17,12 @@ public enum AdminErrorCode implements ErrorCode {
             ErrorNumber.of(400),
             "error.admin.id-required"),
 
+    ACCESS_DENIED(
+            ErrorSourceEnum.CLIENT,
+            BusinessDomainEnum.COMMON,
+            ErrorNumber.of(403),
+            "error.admin.access-denied"),
+
     USER_NOT_FOUND(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.COMMON,
@@ -46,6 +52,12 @@ public enum AdminErrorCode implements ErrorCode {
             BusinessDomainEnum.COMMON,
             ErrorNumber.of(404),
             "error.admin.org-not-found"),
+
+    ORG_PARENT_INVALID(
+            ErrorSourceEnum.CLIENT,
+            BusinessDomainEnum.COMMON,
+            ErrorNumber.of(400),
+            "error.admin.org-parent-invalid"),
 
     ROLE_NOT_FOUND(
             ErrorSourceEnum.CLIENT,

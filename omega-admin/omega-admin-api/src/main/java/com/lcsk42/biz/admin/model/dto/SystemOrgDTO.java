@@ -17,6 +17,9 @@ public class SystemOrgDTO extends PageQuery {
     @Schema(description = "主键")
     private Long id;
 
+    @Schema(description = "父组织ID，0 表示顶级组织")
+    private Long parentId;
+
     @NotNull
     @Schema(description = "编码")
     private Long orgCode;

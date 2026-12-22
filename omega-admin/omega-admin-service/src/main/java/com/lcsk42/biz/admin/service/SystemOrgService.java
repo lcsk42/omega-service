@@ -14,4 +14,6 @@ public interface SystemOrgService extends IService<SystemOrgPO> {
     SystemOrgPO update(SystemOrgPO systemOrgPO);
 
     boolean delete(Long id);
+
+    void assertOrgAccessible(Long orgId);
 }

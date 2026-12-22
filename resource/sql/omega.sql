@@ -3,6 +3,7 @@ create table system_org
 (
     id               bigint unsigned auto_increment comment '主键ID'
         primary key,
+    parent_id        bigint        default 0                 not null comment '父组织ID',
     org_code         bigint                                not null comment '编码',
     org_name         varchar(50) default ''                not null comment '名称',
     org_name_english varchar(50) default ''                not null comment '名称英文',
@@ -11,7 +12,8 @@ create table system_org
     sort_order       int         default 0                 not null comment '显示顺序',
     is_deleted       tinyint     default 0                 not null comment '是否删除',
     create_time      datetime    default CURRENT_TIMESTAMP not null comment '创建时间',
-    update_time      datetime    default CURRENT_TIMESTAMP not null on update CURRENT_TIMESTAMP comment '更新时间'
+    update_time      datetime    default CURRENT_TIMESTAMP not null on update CURRENT_TIMESTAMP comment '更新时间',
+    index idx_system_org_parent_id (parent_id)
 ) comment '组织表';
 
 drop table if exists system_user;
@@ -222,3 +224,15 @@ create table message_record
     update_time  datetime     default CURRENT_TIMESTAMP not null on update CURRENT_TIMESTAMP comment '更新时间',
     index idx_message_record_room_id (room_id)
 ) comment '消息记录表';
+
+drop table if exists system_role_org;
+create table system_role_org
+(
+    id          bigint unsigned auto_increment comment '主键ID'
+        primary key,
+    role_id     bigint                             not null comment '角色ID',
+    org_id      bigint                             not null comment '组织ID',
+    create_time datetime     default CURRENT_TIMESTAMP not null comment '创建时间',
+    constraint uk_system_role_org unique (role_id, org_id),
+    index idx_system_role_org_org_id (org_id)
+) comment '角色自定义数据范围组织关联表';

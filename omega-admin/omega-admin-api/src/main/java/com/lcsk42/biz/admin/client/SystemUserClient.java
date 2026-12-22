@@ -2,8 +2,13 @@ package com.lcsk42.biz.admin.client;
 
 import com.lcsk42.biz.admin.client.fallback.SystemUserClientFallbackFactory;
 import com.lcsk42.biz.admin.common.constant.AdminConstant;
+import com.lcsk42.biz.admin.model.dto.SystemPasswordDTO;
+import com.lcsk42.biz.admin.model.dto.SystemRoleIdsDTO;
 import com.lcsk42.biz.admin.model.dto.SystemUserQueryDTO;
 import com.lcsk42.biz.admin.model.dto.SystemUserSaveDTO;
+import com.lcsk42.biz.admin.model.vo.SystemMenuVO;
+import com.lcsk42.biz.admin.model.vo.SystemPermissionVO;
+import com.lcsk42.biz.admin.model.vo.SystemRoleVO;
 import com.lcsk42.biz.admin.model.vo.SystemUserAuthVO;
 import com.lcsk42.biz.admin.model.vo.SystemUserVO;
 import com.lcsk42.frameworks.starter.convention.model.response.PageResult;
@@ -17,6 +22,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+
+import java.util.List;
 
 @FeignClient(name = AdminConstant.SERVICE_NAME,
         path = "/user",
@@ -53,4 +60,26 @@ public interface SystemUserClient {
     @DeleteMapping("/{id}")
     @Operation(summary = "删除用户", description = "根据 ID 删除用户")
     Boolean delete(@PathVariable Long id);
+
+    @GetMapping("/{id}/roles")
+    @Operation(summary = "查询用户角色", description = "查询用户已绑定角色")
+    List<SystemRoleVO> listRoles(@PathVariable Long id);
+
+    @PutMapping("/{id}/roles")
+    @Operation(summary = "绑定用户角色", description = "全量替换用户绑定角色")
+    List<SystemRoleVO> assignRoles(@PathVariable Long id,
+            @RequestBody SystemRoleIdsDTO systemRoleIdsDTO);
+
+    @GetMapping("/{id}/menus")
+    @Operation(summary = "查询用户菜单", description = "查询用户角色聚合后的菜单")
+    List<SystemMenuVO> listMenus(@PathVariable Long id);
+
+    @GetMapping("/{id}/permissions")
+    @Operation(summary = "查询用户权限", description = "查询用户角色聚合后的权限")
+    List<SystemPermissionVO> listPermissions(@PathVariable Long id);
+
+    @PutMapping("/{id}/password")
+    @Operation(summary = "重置用户密码", description = "重置指定用户密码")
+    Boolean resetPassword(@PathVariable Long id,
+            @RequestBody SystemPasswordDTO systemPasswordDTO);
 }

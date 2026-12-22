@@ -1,21 +1,30 @@
 package com.lcsk42.biz.admin.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lcsk42.biz.admin.common.exception.AdminErrorCode;
 import com.lcsk42.biz.admin.mapper.SystemMenuMapper;
+import com.lcsk42.biz.admin.mapper.SystemRoleMenuMapper;
 import com.lcsk42.biz.admin.model.dto.SystemMenuDTO;
 import com.lcsk42.biz.admin.model.po.SystemMenuPO;
+import com.lcsk42.biz.admin.model.po.SystemRoleMenuPO;
 import com.lcsk42.biz.admin.service.SystemMenuService;
 import com.lcsk42.biz.admin.util.PageUtils;
 import com.lcsk42.frameworks.starter.database.mybatisplus.service.impl.ServiceImpl;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Objects;
 
 @Service
+@RequiredArgsConstructor
 public class SystemMenuServiceImpl extends ServiceImpl<SystemMenuMapper, SystemMenuPO>
         implements SystemMenuService {
+
+    private final SystemRoleMenuMapper systemRoleMenuMapper;
+
     @Override
     public Page<SystemMenuPO> page(SystemMenuDTO systemMenuDTO) {
         return lambdaQuery()
@@ -55,10 +64,13 @@ public class SystemMenuServiceImpl extends ServiceImpl<SystemMenuMapper, SystemM
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public boolean delete(Long id) {
         if (getById(id) == null) {
             throw AdminErrorCode.MENU_NOT_FOUND.toException();
         }
+        systemRoleMenuMapper.delete(new LambdaQueryWrapper<SystemRoleMenuPO>()
+                .eq(SystemRoleMenuPO::getMenuId, id));
         return removeById(id);
     }
 }
