@@ -14,12 +14,25 @@ spring:
       password: ${SPRING_DATA_REDIS_PASSWORD}
 
 framework:
-  gateway:
-    validate-token: ${FRAMEWORK_GATEWAY_VALIDATE_TOKEN:true}
-    token-secret: ${FRAMEWORK_GATEWAY_TOKEN_SECRET}
-    allow-list:
-      - method: POST
-        path: /omega-authorization-service/authorization/login
+  security:
+    resource-server:
+      jwk-set-uri: ${OAUTH2_JWK_SET_URI:http://localhost:8080/oauth2/jwks}
+      issuer: ${OAUTH2_ISSUER:http://localhost:8080}
+      public-paths:
+        - /oauth2/**
+        - /omega-authorization-service/oauth2/**
+        - /.well-known/**
+        - /omega-authorization-service/.well-known/**
+        - /userinfo
+        - /omega-authorization-service/userinfo
+        - /connect/**
+        - /omega-authorization-service/connect/**
+        - /login
+        - /logout
+        - /omega-authorization-service/login
+        - /omega-authorization-service/logout
+        - /user/register
+        - /omega-admin-service/user/register
 
 
 knife4j:

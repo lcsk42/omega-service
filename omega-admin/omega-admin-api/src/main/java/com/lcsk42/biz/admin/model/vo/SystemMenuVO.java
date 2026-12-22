@@ -8,6 +8,7 @@ import lombok.experimental.FieldNameConstants;
 import lombok.experimental.SuperBuilder;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Getter
 @Setter
@@ -50,4 +51,7 @@ public class SystemMenuVO {
 
     @Schema(description = "更新时间")
     private LocalDateTime updateTime;
+
+    @Schema(description = "子菜单列表（仅树接口返回）")
+    private List<SystemMenuVO> children;
 }

@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import java.util.List;
+
 @FeignClient(name = AdminConstant.SERVICE_NAME,
         path = "/org",
         contextId = "SystemOrgClient",
@@ -24,6 +26,10 @@ public interface SystemOrgClient {
     @GetMapping("/page")
     @Operation(summary = "查询组织列表", description = "根据条件分页查询组织")
     PageResult<SystemOrgVO> page(@SpringQueryMap SystemOrgDTO systemOrgDTO);
+
+    @GetMapping("/tree")
+    @Operation(summary = "查询组织树", description = "查询当前数据范围内的组织树")
+    List<SystemOrgVO> tree();
 
     @GetMapping("/{id}")
     @Operation(summary = "查询组织详情", description = "根据 ID 查询组织")

@@ -20,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -67,6 +68,7 @@ public class ChatRecordController {
 
     @GetMapping("/page")
     @Operation(summary = "留言信息(page)", description = "列表查看")
+    @PreAuthorize("@permissionChecker.has('admin:cs:record:list')")
     public PageResult<ChatRecordVO> page(
             @ModelAttribute @ParameterObject ChatRecordPageDTO chatRecordPageDTO) {
         Page<ChatRecordPO> page = chatRecordService.page(chatRecordPageDTO);

@@ -7,6 +7,7 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 内部认证用用户信息，包含密码哈希和盐值，只能通过内部接口提供给认证服务，禁止直接暴露给公网。
@@ -48,4 +49,10 @@ public class SystemUserAuthVO {
 
     @Schema(description = "密码最后更新时间")
     private LocalDateTime lastPasswordUpdateTime;
+
+    @Schema(description = "角色编码列表")
+    private List<String> roleCodes;
+
+    @Schema(description = "权限标识列表")
+    private List<String> permissionCodes;
 }

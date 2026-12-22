@@ -31,4 +31,6 @@ public interface SystemRoleService extends IService<SystemRolePO> {
     List<SystemOrgPO> listOrgs(Long roleId);
 
     void assignOrgs(Long roleId, List<Long> orgIds);
+
+    List<SystemRolePO> listAll();
 }

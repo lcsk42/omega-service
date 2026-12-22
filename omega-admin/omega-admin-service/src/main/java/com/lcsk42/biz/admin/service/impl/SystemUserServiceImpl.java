@@ -2,6 +2,7 @@ package com.lcsk42.biz.admin.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.lcsk42.biz.admin.common.enums.GenderEnum;
 import com.lcsk42.biz.admin.common.exception.AdminErrorCode;
 import com.lcsk42.biz.admin.mapper.SystemMenuMapper;
 import com.lcsk42.biz.admin.mapper.SystemPermissionMapper;
@@ -10,7 +11,9 @@ import com.lcsk42.biz.admin.mapper.SystemRoleMenuMapper;
 import com.lcsk42.biz.admin.mapper.SystemRolePermissionMapper;
 import com.lcsk42.biz.admin.mapper.SystemUserMapper;
 import com.lcsk42.biz.admin.mapper.SystemUserRoleMapper;
+import com.lcsk42.biz.admin.model.dto.SystemUserProfileDTO;
 import com.lcsk42.biz.admin.model.dto.SystemUserQueryDTO;
+import com.lcsk42.biz.admin.model.dto.SystemUserRegisterDTO;
 import com.lcsk42.biz.admin.model.dto.SystemUserSaveDTO;
 import com.lcsk42.biz.admin.model.po.SystemMenuPO;
 import com.lcsk42.biz.admin.model.po.SystemPermissionPO;
@@ -39,6 +42,8 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class SystemUserServiceImpl extends ServiceImpl<SystemUserMapper, SystemUserPO>
         implements SystemUserService {
+
+    private static final String DEFAULT_REGISTER_ROLE_CODE = "USER";
 
     private final SystemUserRoleMapper systemUserRoleMapper;
 
@@ -114,6 +119,8 @@ public class SystemUserServiceImpl extends ServiceImpl<SystemUserMapper, SystemU
         if (usernameExists(systemUserSaveDTO.getUsername(), null)) {
             throw AdminErrorCode.USERNAME_EXISTS.toException();
         }
+        validateEmailAndMobileUnique(systemUserSaveDTO.getEmail(),
+                systemUserSaveDTO.getMobile(), null);
         assertOrgInScope(systemUserSaveDTO.getOrgId(), false);
         SystemUserPO systemUserPO = new SystemUserPO();
         applyUserFields(systemUserPO, systemUserSaveDTO);
@@ -139,6 +146,8 @@ public class SystemUserServiceImpl extends ServiceImpl<SystemUserMapper, SystemU
                 && usernameExists(systemUserSaveDTO.getUsername(), systemUserSaveDTO.getId())) {
             throw AdminErrorCode.USERNAME_EXISTS.toException();
         }
+        validateEmailAndMobileUnique(systemUserSaveDTO.getEmail(),
+                systemUserSaveDTO.getMobile(), systemUserSaveDTO.getId());
         applyUserFields(existing, systemUserSaveDTO);
         if (StringUtils.isNotBlank(systemUserSaveDTO.getPassword())) {
             validatePassword(systemUserSaveDTO.getPassword(), true);
@@ -289,6 +298,153 @@ public class SystemUserServiceImpl extends ServiceImpl<SystemUserMapper, SystemU
         }
     }
 
+    @Override
+    public List<String> listRoleCodes(Long userId) {
+        List<Long> roleIds = listRoleIds(userId);
+        if (roleIds.isEmpty()) {
+            return List.of();
+        }
+        return systemRoleMapper.selectList(new LambdaQueryWrapper<SystemRolePO>()
+                .select(SystemRolePO::getId, SystemRolePO::getRoleCode)
+                .in(SystemRolePO::getId, roleIds))
+                .stream()
+                .map(SystemRolePO::getRoleCode)
+                .filter(StringUtils::isNotBlank)
+                .distinct()
+                .toList();
+    }
+
+    @Override
+    public List<String> listPermissionCodes(Long userId) {
+        List<Long> roleIds = listRoleIds(userId);
+        if (roleIds.isEmpty()) {
+            return List.of();
+        }
+        List<Long> permissionIds = systemRolePermissionMapper.lambdaQuery()
+                .in(SystemRolePermissionPO::getRoleId, roleIds)
+                .list()
+                .stream()
+                .map(SystemRolePermissionPO::getPermissionId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        if (permissionIds.isEmpty()) {
+            return List.of();
+        }
+        return systemPermissionMapper.selectList(new LambdaQueryWrapper<SystemPermissionPO>()
+                .select(SystemPermissionPO::getId, SystemPermissionPO::getPermissionCode)
+                .in(SystemPermissionPO::getId, permissionIds))
+                .stream()
+                .map(SystemPermissionPO::getPermissionCode)
+                .filter(StringUtils::isNotBlank)
+                .distinct()
+                .toList();
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public SystemUserPO register(SystemUserRegisterDTO systemUserRegisterDTO) {
+        validatePassword(systemUserRegisterDTO.getPassword(), true);
+        String username = StringUtils.trim(systemUserRegisterDTO.getUsername());
+        if (usernameExists(username, null)) {
+            throw AdminErrorCode.USERNAME_EXISTS.toException();
+        }
+        validateEmailAndMobileUnique(systemUserRegisterDTO.getEmail(),
+                systemUserRegisterDTO.getMobile(), null);
+        SystemUserPO systemUserPO = new SystemUserPO();
+        systemUserPO.setUsername(username);
+        systemUserPO.setEmail(StringUtils.trimToNull(systemUserRegisterDTO.getEmail()));
+        systemUserPO.setMobile(StringUtils.trimToNull(systemUserRegisterDTO.getMobile()));
+        systemUserPO.setGender(GenderEnum.UNKNOWN);
+        systemUserPO.setInternal(Boolean.FALSE);
+        systemUserPO.setDisabled(Boolean.FALSE);
+        updatePasswordHash(systemUserPO, systemUserRegisterDTO.getPassword());
+        save(systemUserPO);
+        systemRoleMapper.lambdaQuery()
+                .eq(SystemRolePO::getRoleCode, DEFAULT_REGISTER_ROLE_CODE)
+                .last("LIMIT 1")
+                .oneOpt()
+                .ifPresent(role -> {
+                    SystemUserRolePO relation = new SystemUserRolePO();
+                    relation.setUserId(systemUserPO.getId());
+                    relation.setRoleId(role.getId());
+                    systemUserRoleMapper.insert(relation);
+                });
+        return getById(systemUserPO.getId());
+    }
+
+    @Override
+    public SystemUserPO updateProfile(Long userId, SystemUserProfileDTO profileDTO) {
+        SystemUserPO existing = getById(userId);
+        if (existing == null) {
+            throw AdminErrorCode.USER_NOT_FOUND.toException();
+        }
+        if (StringUtils.isNotBlank(profileDTO.getUsername())
+                && !profileDTO.getUsername().trim().equals(existing.getUsername())) {
+            if (usernameExists(profileDTO.getUsername().trim(), userId)) {
+                throw AdminErrorCode.USERNAME_EXISTS.toException();
+            }
+            existing.setUsername(profileDTO.getUsername().trim());
+        }
+        if (profileDTO.getEmail() != null) {
+            String email = StringUtils.trimToNull(profileDTO.getEmail());
+            if (email != null && !email.equals(existing.getEmail())
+                    && emailExists(email, userId)) {
+                throw AdminErrorCode.EMAIL_EXISTS.toException();
+            }
+            existing.setEmail(email);
+        }
+        if (profileDTO.getMobile() != null) {
+            String mobile = StringUtils.trimToNull(profileDTO.getMobile());
+            if (mobile != null && !mobile.equals(existing.getMobile())
+                    && mobileExists(mobile, userId)) {
+                throw AdminErrorCode.MOBILE_EXISTS.toException();
+            }
+            existing.setMobile(mobile);
+        }
+        if (profileDTO.getGender() != null) {
+            existing.setGender(profileDTO.getGender());
+        }
+        if (profileDTO.getAvatar() != null) {
+            existing.setAvatar(profileDTO.getAvatar());
+        }
+        updateById(existing);
+        return getById(userId);
+    }
+
+    @Override
+    public void changePassword(Long userId, String oldPassword, String newPassword) {
+        SystemUserPO existing = getById(userId);
+        if (existing == null) {
+            throw AdminErrorCode.USER_NOT_FOUND.toException();
+        }
+        validatePassword(newPassword, true);
+        if (!PasswordUtil.verifyPassword(oldPassword, existing.getPassword(),
+                existing.getSalt())) {
+            throw AdminErrorCode.PASSWORD_INCORRECT.toException();
+        }
+        updatePasswordHash(existing, newPassword);
+        updateById(existing);
+    }
+
+    @Override
+    public SystemUserPO updateStatus(Long id, Boolean disabled) {
+        if (id == null) {
+            throw AdminErrorCode.ID_REQUIRED.toException();
+        }
+        SystemUserPO existing = getById(id);
+        if (existing == null) {
+            throw AdminErrorCode.USER_NOT_FOUND.toException();
+        }
+        assertUserAccessible(id);
+        if (Boolean.TRUE.equals(existing.getInternal()) && Boolean.TRUE.equals(disabled)) {
+            throw AdminErrorCode.INTERNAL_USER_PROTECTED.toException();
+        }
+        existing.setDisabled(Boolean.TRUE.equals(disabled));
+        updateById(existing);
+        return getById(id);
+    }
+
     private List<Long> listRoleIds(Long userId) {
         return systemUserRoleMapper.lambdaQuery()
                 .eq(SystemUserRolePO::getUserId, userId)
@@ -357,6 +513,35 @@ public class SystemUserServiceImpl extends ServiceImpl<SystemUserMapper, SystemU
         if (password.length() < 8) {
             throw AdminErrorCode.PASSWORD_INVALID.toException();
         }
+    }
+
+    private void validateEmailAndMobileUnique(String email, String mobile, Long excludeId) {
+        String normalizedEmail = StringUtils.trimToNull(email);
+        if (normalizedEmail != null && emailExists(normalizedEmail, excludeId)) {
+            throw AdminErrorCode.EMAIL_EXISTS.toException();
+        }
+        String normalizedMobile = StringUtils.trimToNull(mobile);
+        if (normalizedMobile != null && mobileExists(normalizedMobile, excludeId)) {
+            throw AdminErrorCode.MOBILE_EXISTS.toException();
+        }
+    }
+
+    private boolean emailExists(String email, Long excludeId) {
+        return lambdaQuery()
+                .eq(SystemUserPO::getEmail, email)
+                .ne(excludeId != null, SystemUserPO::getId, excludeId)
+                .last("LIMIT 1")
+                .oneOpt()
+                .isPresent();
+    }
+
+    private boolean mobileExists(String mobile, Long excludeId) {
+        return lambdaQuery()
+                .eq(SystemUserPO::getMobile, mobile)
+                .ne(excludeId != null, SystemUserPO::getId, excludeId)
+                .last("LIMIT 1")
+                .oneOpt()
+                .isPresent();
     }
 
     private boolean usernameExists(String username, Long excludeId) {

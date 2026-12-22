@@ -89,6 +89,30 @@ public enum AdminErrorCode implements ErrorCode {
             ErrorNumber.of(404),
             "error.admin.menu-not-found"),
 
+    EMAIL_EXISTS(
+            ErrorSourceEnum.CLIENT,
+            BusinessDomainEnum.COMMON,
+            ErrorNumber.of(409),
+            "error.admin.email-exists"),
+
+    MOBILE_EXISTS(
+            ErrorSourceEnum.CLIENT,
+            BusinessDomainEnum.COMMON,
+            ErrorNumber.of(409),
+            "error.admin.mobile-exists"),
+
+    PASSWORD_INCORRECT(
+            ErrorSourceEnum.CLIENT,
+            BusinessDomainEnum.COMMON,
+            ErrorNumber.of(400),
+            "error.admin.password-incorrect"),
+
+    REGISTER_TOO_FREQUENT(
+            ErrorSourceEnum.CLIENT,
+            BusinessDomainEnum.COMMON,
+            ErrorNumber.of(429),
+            "error.admin.register-too-frequent"),
+
     ;
 
     private final ErrorSourceEnum errorSourceEnum;

@@ -18,10 +18,5 @@
             <artifactId>omega-gateway-spring-boot-starter</artifactId>
             <version>${revision}</version>
         </dependency>
-
-        <dependency>
-            <groupId>com.lcsk42</groupId>
-            <artifactId>omega-cache-redisson-spring-boot-starter</artifactId>
-        </dependency>
     </dependencies>
 </project>

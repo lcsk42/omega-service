@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import java.util.List;
+
 @FeignClient(name = AdminConstant.SERVICE_NAME,
         path = "/menu",
         contextId = "SystemMenuClient",
@@ -24,6 +26,10 @@ public interface SystemMenuClient {
     @GetMapping("/page")
     @Operation(summary = "查询菜单信息", description = "根据条件查询菜单列表")
     PageResult<SystemMenuVO> page(@SpringQueryMap SystemMenuDTO systemMenuDTO);
+
+    @GetMapping("/tree")
+    @Operation(summary = "查询菜单树", description = "查询全部菜单树")
+    List<SystemMenuVO> tree();
 
     @GetMapping("/{id}")
     @Operation(summary = "查询菜单详情", description = "根据 ID 查询菜单")

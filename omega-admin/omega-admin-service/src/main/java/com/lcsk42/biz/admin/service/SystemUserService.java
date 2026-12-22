@@ -1,7 +1,9 @@
 package com.lcsk42.biz.admin.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.lcsk42.biz.admin.model.dto.SystemUserProfileDTO;
 import com.lcsk42.biz.admin.model.dto.SystemUserQueryDTO;
+import com.lcsk42.biz.admin.model.dto.SystemUserRegisterDTO;
 import com.lcsk42.biz.admin.model.dto.SystemUserSaveDTO;
 import com.lcsk42.biz.admin.model.po.SystemMenuPO;
 import com.lcsk42.biz.admin.model.po.SystemPermissionPO;
@@ -34,4 +36,16 @@ public interface SystemUserService extends IService<SystemUserPO> {
     List<SystemPermissionPO> listPermissions(Long userId);
 
     void assertUserAccessible(Long userId);
+
+    List<String> listRoleCodes(Long userId);
+
+    List<String> listPermissionCodes(Long userId);
+
+    SystemUserPO register(SystemUserRegisterDTO systemUserRegisterDTO);
+
+    SystemUserPO updateProfile(Long userId, SystemUserProfileDTO systemUserProfileDTO);
+
+    void changePassword(Long userId, String oldPassword, String newPassword);
+
+    SystemUserPO updateStatus(Long id, Boolean disabled);
 }

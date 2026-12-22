@@ -1,8 +1,16 @@
+server:
+  port: ${SERVER_PORT:8080}
+
 spring:
   application:
     name: omega-authorization-service
   profiles:
     active: dev
+  datasource:
+    driver-class-name: ${SPRING_DATASOURCE_DRIVER_CLASS_NAME}
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
   data:
     redis:
       host: ${SPRING_DATA_REDIS_HOST:127.0.0.1}
@@ -17,9 +25,38 @@ spring:
 
 framework:
   security:
-    xss:
-      enabled: true
-      mode: escape
+    resource-server:
+      enabled: false
+  oauth2:
+    issuer: ${OAUTH2_ISSUER:http://localhost:8080}
+    jwk:
+      key-id: ${OAUTH2_JWK_KEY_ID:omega-oauth2}
+      private-key: ${OAUTH2_JWK_PRIVATE_KEY:}
+    web-client:
+      client-id: ${OAUTH2_WEB_CLIENT_ID:omega-web}
+      redirect-uris:
+        - ${OAUTH2_WEB_REDIRECT_URI:http://127.0.0.1:8080/login/oauth2/code/omega-web}
+        - http://localhost:3000/callback
+      post-logout-redirect-uris:
+        - http://localhost:3000/
+        - http://127.0.0.1:8080/
+      scopes:
+        - openid
+        - profile
+        - email
+        - read
+        - write
+      require-authorization-consent: ${OAUTH2_WEB_REQUIRE_CONSENT:false}
+      access-token-ttl: PT15M
+      refresh-token-ttl: P30D
+      authorization-code-ttl: PT5M
+    service-client:
+      client-id: ${OAUTH2_SERVICE_CLIENT_ID:omega-service}
+      client-secret: ${OAUTH2_SERVICE_CLIENT_SECRET:}
+      scopes:
+        - service.read
+        - service.write
+      access-token-ttl: PT30M
   log:
     access-log:
       enabled: true

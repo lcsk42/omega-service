@@ -26,6 +26,11 @@ public class SystemRoleClientFallbackFactory implements FallbackFactory<SystemRo
             }
 
             @Override
+            public List<SystemRoleVO> all() {
+                throw BaseErrorCode.SERVICE_FEIGN_ERROR.toServiceException();
+            }
+
+            @Override
             public SystemRoleVO get(Long id) {
                 throw BaseErrorCode.SERVICE_FEIGN_ERROR.toServiceException();
             }

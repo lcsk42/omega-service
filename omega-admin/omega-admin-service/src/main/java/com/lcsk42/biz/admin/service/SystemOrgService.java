@@ -5,6 +5,8 @@ import com.lcsk42.biz.admin.model.dto.SystemOrgDTO;
 import com.lcsk42.biz.admin.model.po.SystemOrgPO;
 import com.lcsk42.frameworks.starter.database.mybatisplus.service.IService;
 
+import java.util.List;
+
 public interface SystemOrgService extends IService<SystemOrgPO> {
 
     Page<SystemOrgPO> page(SystemOrgDTO systemOrgDTO);
@@ -16,4 +18,6 @@ public interface SystemOrgService extends IService<SystemOrgPO> {
     boolean delete(Long id);
 
     void assertOrgAccessible(Long orgId);
+
+    List<SystemOrgPO> listAllInDataScope();
 }

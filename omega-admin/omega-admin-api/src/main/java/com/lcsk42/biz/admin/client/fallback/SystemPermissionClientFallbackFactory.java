@@ -7,6 +7,8 @@ import com.lcsk42.frameworks.starter.convention.errorcode.BaseErrorCode;
 import com.lcsk42.frameworks.starter.convention.model.response.PageResult;
 import org.springframework.cloud.openfeign.FallbackFactory;
 
+import java.util.List;
+
 public class SystemPermissionClientFallbackFactory
         implements FallbackFactory<SystemPermissionClient> {
 
@@ -16,6 +18,11 @@ public class SystemPermissionClientFallbackFactory
             @Override
             public PageResult<SystemPermissionVO> page(
                     SystemPermissionDTO systemPermissionDTO) {
+                throw BaseErrorCode.SERVICE_FEIGN_ERROR.toServiceException();
+            }
+
+            @Override
+            public List<SystemPermissionVO> all() {
                 throw BaseErrorCode.SERVICE_FEIGN_ERROR.toServiceException();
             }
 

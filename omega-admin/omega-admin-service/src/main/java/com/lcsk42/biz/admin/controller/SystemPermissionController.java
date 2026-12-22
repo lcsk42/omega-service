@@ -15,6 +15,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -24,6 +25,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @Slf4j
 @RestController
@@ -36,14 +39,25 @@ public class SystemPermissionController {
 
     @GetMapping("/page")
     @Operation(summary = "查询权限列表", description = "根据条件分页查询权限")
+    @PreAuthorize("@permissionChecker.has('admin:permission:list')")
     public PageResult<SystemPermissionVO> page(
             @ModelAttribute @ParameterObject SystemPermissionDTO systemPermissionDTO) {
         return PageResults.of(systemPermissionService.page(systemPermissionDTO),
                 SystemPermissionConverter.INSTANCE::toV);
     }
 
+    @GetMapping("/all")
+    @Operation(summary = "查询全部权限", description = "查询全部权限列表")
+    @PreAuthorize("@permissionChecker.hasAny('admin:permission:list', 'admin:role:assign-permission')")
+    public List<SystemPermissionVO> all() {
+        return systemPermissionService.listAll().stream()
+                .map(SystemPermissionConverter.INSTANCE::toV)
+                .toList();
+    }
+
     @GetMapping("/{id}")
     @Operation(summary = "查询权限详情", description = "根据 ID 查询权限")
+    @PreAuthorize("@permissionChecker.has('admin:permission:list')")
     public SystemPermissionVO get(@PathVariable Long id) {
         SystemPermissionPO systemPermissionPO = systemPermissionService.getById(id);
         if (systemPermissionPO == null) {
@@ -55,6 +69,7 @@ public class SystemPermissionController {
     @Log
     @PostMapping
     @Operation(summary = "新增权限", description = "新增权限信息")
+    @PreAuthorize("@permissionChecker.has('admin:permission:create')")
     public SystemPermissionVO create(@Valid @RequestBody SystemPermissionDTO systemPermissionDTO) {
         return SystemPermissionConverter.INSTANCE.toV(systemPermissionService.create(
                 SystemPermissionConverter.INSTANCE.toP(systemPermissionDTO)));
@@ -63,6 +78,7 @@ public class SystemPermissionController {
     @Log
     @PutMapping
     @Operation(summary = "修改权限", description = "修改权限信息")
+    @PreAuthorize("@permissionChecker.has('admin:permission:update')")
     public SystemPermissionVO update(@Valid @RequestBody SystemPermissionDTO systemPermissionDTO) {
         return SystemPermissionConverter.INSTANCE.toV(systemPermissionService.update(
                 SystemPermissionConverter.INSTANCE.toP(systemPermissionDTO)));
@@ -71,6 +87,7 @@ public class SystemPermissionController {
     @Log
     @DeleteMapping("/{id}")
     @Operation(summary = "删除权限", description = "根据 ID 删除权限")
+    @PreAuthorize("@permissionChecker.has('admin:permission:delete')")
     public Boolean delete(@PathVariable Long id) {
         return systemPermissionService.delete(id);
     }

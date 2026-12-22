@@ -33,6 +33,10 @@ public interface SystemRoleClient {
     @Operation(summary = "查询角色列表", description = "根据条件分页查询角色")
     PageResult<SystemRoleVO> page(@SpringQueryMap SystemRoleDTO systemRoleDTO);
 
+    @GetMapping("/all")
+    @Operation(summary = "查询全部角色", description = "查询全部角色列表")
+    List<SystemRoleVO> all();
+
     @GetMapping("/{id}")
     @Operation(summary = "查询角色详情", description = "根据 ID 查询角色")
     SystemRoleVO get(@PathVariable Long id);

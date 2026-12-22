@@ -254,6 +254,11 @@ public class SystemRoleServiceImpl extends ServiceImpl<SystemRoleMapper, SystemR
         }
     }
 
+    @Override
+    public List<SystemRolePO> listAll() {
+        return lambdaQuery().orderByAsc(SystemRolePO::getSortOrder).list();
+    }
+
     private List<Long> normalizeIds(List<Long> ids) {
         if (ids == null) {
             return List.of();

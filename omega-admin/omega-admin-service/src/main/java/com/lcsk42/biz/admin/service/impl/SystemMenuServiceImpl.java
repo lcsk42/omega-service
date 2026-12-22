@@ -16,6 +16,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Objects;
 
 @Service
@@ -72,5 +73,10 @@ public class SystemMenuServiceImpl extends ServiceImpl<SystemMenuMapper, SystemM
         systemRoleMenuMapper.delete(new LambdaQueryWrapper<SystemRoleMenuPO>()
                 .eq(SystemRoleMenuPO::getMenuId, id));
         return removeById(id);
+    }
+
+    @Override
+    public List<SystemMenuPO> listAllOrdered() {
+        return lambdaQuery().orderByAsc(SystemMenuPO::getSortOrder).list();
     }
 }

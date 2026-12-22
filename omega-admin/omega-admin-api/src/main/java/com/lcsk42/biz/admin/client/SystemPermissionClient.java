@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import java.util.List;
+
 @FeignClient(name = AdminConstant.SERVICE_NAME,
         path = "/permission",
         contextId = "SystemPermissionClient",
@@ -25,6 +27,10 @@ public interface SystemPermissionClient {
     @Operation(summary = "查询权限列表", description = "根据条件分页查询权限")
     PageResult<SystemPermissionVO> page(
             @SpringQueryMap SystemPermissionDTO systemPermissionDTO);
+
+    @GetMapping("/all")
+    @Operation(summary = "查询全部权限", description = "查询全部权限列表")
+    List<SystemPermissionVO> all();
 
     @GetMapping("/{id}")
     @Operation(summary = "查询权限详情", description = "根据 ID 查询权限")

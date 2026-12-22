@@ -1,6 +1,7 @@
-package com.lcsk42.biz.authorization.model.dto;
+package com.lcsk42.biz.admin.model.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -10,21 +11,24 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-@Schema(description = "用户 Login 参数")
-public class UserLoginDTO {
-    /**
-     * 用户名
-     */
-    @NotBlank
-    @Size(max = 255)
-    @Schema(description = "用户名")
-    private String usernameOrEmailOrMobile;
+public class SystemUserRegisterDTO {
 
-    /**
-     * 密码
-     */
     @NotBlank
-    @Size(max = 255)
+    @Size(max = 50)
+    @Schema(description = "用户名")
+    private String username;
+
+    @Email
+    @Size(max = 100)
+    @Schema(description = "邮箱")
+    private String email;
+
+    @Size(max = 20)
+    @Schema(description = "手机号")
+    private String mobile;
+
+    @NotBlank
+    @Size(min = 8, max = 255)
     @Schema(description = "密码")
     private String password;
 }

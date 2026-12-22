@@ -236,3 +236,72 @@ create table system_role_org
     constraint uk_system_role_org unique (role_id, org_id),
     index idx_system_role_org_org_id (org_id)
 ) comment '角色自定义数据范围组织关联表';
+
+drop table if exists oauth2_registered_client;
+create table oauth2_registered_client
+(
+    id                            varchar(100)                       not null comment '主键',
+    client_id                     varchar(100)                       not null comment '客户端ID',
+    client_id_issued_at           timestamp   default CURRENT_TIMESTAMP not null comment '客户端创建时间',
+    client_secret                 varchar(200)                       default null comment '客户端密钥（已编码）',
+    client_secret_expires_at      timestamp   default null           comment '客户端密钥过期时间',
+    client_name                   varchar(200)                       not null comment '客户端名称',
+    client_authentication_methods varchar(1000)                      not null comment '客户端认证方式',
+    authorization_grant_types     varchar(1000)                      not null comment '授权模式',
+    redirect_uris                 varchar(1000)                      default null comment '回调地址',
+    post_logout_redirect_uris     varchar(1000)                      default null comment '登出回调地址',
+    scopes                        varchar(1000)                      not null comment '授权范围',
+    client_settings               varchar(2000)                      not null comment '客户端配置',
+    token_settings                varchar(2000)                      not null comment 'Token 配置',
+    primary key (id),
+    constraint uk_oauth2_registered_client_client_id unique (client_id)
+) comment 'OAuth2 客户端表';
+
+drop table if exists oauth2_authorization;
+create table oauth2_authorization
+(
+    id                            varchar(100) not null comment '主键',
+    registered_client_id          varchar(100) not null comment '客户端主键',
+    principal_name                varchar(200) not null comment '授权主体名称',
+    authorization_grant_type      varchar(100) not null comment '授权模式',
+    authorized_scopes             varchar(1000) default null comment '已授权范围',
+    attributes                    blob          default null comment '授权属性',
+    state                         varchar(500)  default null comment '状态',
+    authorization_code_value      blob          default null comment '授权码',
+    authorization_code_issued_at  timestamp     default null comment '授权码签发时间',
+    authorization_code_expires_at timestamp     default null comment '授权码过期时间',
+    authorization_code_metadata  blob          default null comment '授权码元数据',
+    access_token_value            blob          default null comment '访问令牌',
+    access_token_issued_at        timestamp     default null comment '访问令牌签发时间',
+    access_token_expires_at       timestamp     default null comment '访问令牌过期时间',
+    access_token_metadata         blob          default null comment '访问令牌元数据',
+    access_token_type             varchar(100)  default null comment '访问令牌类型',
+    access_token_scopes           varchar(1000) default null comment '访问令牌范围',
+    oidc_id_token_value           blob          default null comment 'ID Token',
+    oidc_id_token_issued_at       timestamp     default null comment 'ID Token 签发时间',
+    oidc_id_token_expires_at      timestamp     default null comment 'ID Token 过期时间',
+    oidc_id_token_metadata        blob          default null comment 'ID Token 元数据',
+    refresh_token_value           blob          default null comment '刷新令牌',
+    refresh_token_issued_at       timestamp     default null comment '刷新令牌签发时间',
+    refresh_token_expires_at      timestamp     default null comment '刷新令牌过期时间',
+    refresh_token_metadata        blob          default null comment '刷新令牌元数据',
+    user_code_value               blob          default null comment '用户码',
+    user_code_issued_at           timestamp     default null comment '用户码签发时间',
+    user_code_expires_at          timestamp     default null comment '用户码过期时间',
+    user_code_metadata            blob          default null comment '用户码元数据',
+    device_code_value             blob          default null comment '设备码',
+    device_code_issued_at         timestamp     default null comment '设备码签发时间',
+    device_code_expires_at        timestamp     default null comment '设备码过期时间',
+    device_code_metadata          blob          default null comment '设备码元数据',
+    primary key (id),
+    index idx_oauth2_authorization_principal_name (principal_name)
+) comment 'OAuth2 授权记录表';
+
+drop table if exists oauth2_authorization_consent;
+create table oauth2_authorization_consent
+(
+    registered_client_id varchar(100)  not null comment '客户端主键',
+    principal_name       varchar(200)  not null comment '授权主体名称',
+    authorities          varchar(1000) not null comment '已授权权限',
+    primary key (registered_client_id, principal_name)
+) comment 'OAuth2 授权确认表';

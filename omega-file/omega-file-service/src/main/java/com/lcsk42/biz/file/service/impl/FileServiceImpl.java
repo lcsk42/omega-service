@@ -1,9 +1,11 @@
 package com.lcsk42.biz.file.service.impl;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lcsk42.biz.file.common.enums.BizSourceEnum;
 import com.lcsk42.biz.file.common.exception.FileBizErrorCode;
 import com.lcsk42.biz.file.mapper.FileMapper;
 import com.lcsk42.biz.file.model.dto.FileMetadataDTO;
+import com.lcsk42.biz.file.model.dto.FileQueryDTO;
 import com.lcsk42.biz.file.model.po.FilePO;
 import com.lcsk42.biz.file.service.FileService;
 import com.lcsk42.frameworks.starter.common.util.IdUtil;
@@ -131,6 +133,19 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, FilePO>
         return lambdaQuery()
                 .eq(FilePO::getId, id)
                 .oneOpt();
+    }
+
+    @Override
+    public Page<FilePO> page(FileQueryDTO query) {
+        long current = query.getCurrent() == null ? 1L : query.getCurrent();
+        long size = query.getSize() == null ? 10L : query.getSize();
+        return lambdaQuery()
+                .eq(query.getId() != null, FilePO::getId, query.getId())
+                .eq(StringUtils.isNotBlank(query.getBatchId()), FilePO::getBatchId,
+                        StringUtils.trim(query.getBatchId()))
+                .orderByDesc(FilePO::getCreateTime)
+                .orderByDesc(FilePO::getId)
+                .page(new Page<>(current, size));
     }
 
     @Override

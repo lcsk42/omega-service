@@ -1,7 +1,9 @@
 package com.lcsk42.biz.file.service;
 
 import com.lcsk42.biz.file.common.enums.BizSourceEnum;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.lcsk42.biz.file.model.dto.FileMetadataDTO;
+import com.lcsk42.biz.file.model.dto.FileQueryDTO;
 import com.lcsk42.biz.file.model.po.FilePO;
 import com.lcsk42.frameworks.starter.database.mybatisplus.service.IService;
 import jakarta.servlet.http.HttpServletResponse;
@@ -24,6 +26,8 @@ public interface FileService extends IService<FilePO> {
     FilePO uploadTempFile(MultipartFile file, String batchId);
 
     Optional<FilePO> getById(Long id);
+
+    Page<FilePO> page(FileQueryDTO query);
 
     List<FilePO> listByBatchId(String batchId);
 

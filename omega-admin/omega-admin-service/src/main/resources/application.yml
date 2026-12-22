@@ -29,6 +29,12 @@ framework:
     xss:
       enabled: true
       mode: escape
+    resource-server:
+      jwk-set-uri: ${OAUTH2_JWK_SET_URI:http://localhost:8080/oauth2/jwks}
+      issuer: ${OAUTH2_ISSUER:http://localhost:8080}
+      public-paths:
+        - /user/auth/**
+        - /user/register
   log:
     access-log:
       enabled: true

@@ -13,6 +13,8 @@ import com.lcsk42.biz.admin.util.PageUtils;
 import com.lcsk42.frameworks.starter.database.mybatisplus.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -79,6 +81,11 @@ public class SystemPermissionServiceImpl
         systemRolePermissionMapper.delete(new LambdaQueryWrapper<SystemRolePermissionPO>()
                 .eq(SystemRolePermissionPO::getPermissionId, id));
         return removeById(id);
+    }
+
+    @Override
+    public List<SystemPermissionPO> listAll() {
+        return lambdaQuery().orderByAsc(SystemPermissionPO::getSortOrder).list();
     }
 
     private boolean permissionCodeExists(String permissionCode, Long excludeId) {

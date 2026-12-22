@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -32,6 +33,7 @@ public class ChatConfigController {
 
     @PutMapping
     @Operation(summary = "会话配置信息(修改)", description = "修改回话配置信息")
+    @PreAuthorize("@permissionChecker.has('admin:cs:config:update')")
     public ChatConfigVO update(@Valid @RequestBody ChatConfigDTO chatConfigDTO) {
         return ChatConfigConverter.INSTANCE.toV(chatConfigService.update(chatConfigDTO));
     }

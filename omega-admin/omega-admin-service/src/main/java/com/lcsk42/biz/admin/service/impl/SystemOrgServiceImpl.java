@@ -108,6 +108,19 @@ public class SystemOrgServiceImpl extends ServiceImpl<SystemOrgMapper, SystemOrg
         throw AdminErrorCode.ACCESS_DENIED.toException();
     }
 
+    @Override
+    public List<SystemOrgPO> listAllInDataScope() {
+        DataScopeResult dataScope = dataScopeResolver.resolveCurrent();
+        if (!dataScope.all() && dataScope.orgIds().isEmpty()) {
+            return List.of();
+        }
+        var query = lambdaQuery().orderByAsc(SystemOrgPO::getSortOrder);
+        if (!dataScope.all()) {
+            query.in(SystemOrgPO::getId, dataScope.orgIds());
+        }
+        return query.list();
+    }
+
     private void validateParent(Long parentId, Long currentId) {
         if (parentId == null || parentId == 0L) {
             return;
