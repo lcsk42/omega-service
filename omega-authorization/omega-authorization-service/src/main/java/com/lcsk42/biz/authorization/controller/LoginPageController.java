@@ -206,7 +206,7 @@ public class LoginPageController {
                   </div>
                 </div>
                 {{messageBlock}}
-                <form method="post" action="/login" autocomplete="on">
+                <form method="post" action="/auth/login" autocomplete="on">
                   <input type="hidden" name="{{csrfParameter}}" value="{{csrfToken}}">
                   <div class="field">
                     <label for="username">用户名 / 邮箱 / 手机号</label>
@@ -226,7 +226,7 @@ public class LoginPageController {
             </html>
             """;
 
-    @GetMapping(value = "/login", produces = MediaType.TEXT_HTML_VALUE)
+    @GetMapping(value = "/auth/login", produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> loginPage(HttpServletRequest request) {
         Object csrfAttribute = request.getAttribute(CsrfToken.class.getName());
         String csrfParameter = "_csrf";

@@ -17,7 +17,9 @@ import org.springframework.security.oauth2.server.authorization.settings.OAuth2T
 import org.springframework.security.oauth2.server.authorization.settings.TokenSettings;
 import org.springframework.stereotype.Component;
 
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Slf4j
@@ -39,8 +41,7 @@ public class OAuth2ClientInitializer implements ApplicationRunner {
 
     private void seedPublicWebClient() {
         OAuth2Properties.WebClient webClient = oauth2Properties.getWebClient();
-        if (StringUtils.isBlank(webClient.getClientId())
-                || registeredClientRepository.findByClientId(webClient.getClientId()) != null) {
+        if (StringUtils.isBlank(webClient.getClientId())) {
             return;
         }
         List<String> redirectUris = webClient.getRedirectUris().stream()
@@ -49,6 +50,12 @@ public class OAuth2ClientInitializer implements ApplicationRunner {
         List<String> postLogoutRedirectUris = webClient.getPostLogoutRedirectUris().stream()
                 .filter(StringUtils::isNotBlank)
                 .toList();
+        RegisteredClient existing = registeredClientRepository
+                .findByClientId(webClient.getClientId());
+        if (existing != null) {
+            syncPublicWebClient(existing, redirectUris, postLogoutRedirectUris);
+            return;
+        }
         RegisteredClient.Builder builder = RegisteredClient.withId(UUID.randomUUID().toString())
                 .clientId(webClient.getClientId())
                 .clientName("Omega Web Client")
@@ -76,6 +83,25 @@ public class OAuth2ClientInitializer implements ApplicationRunner {
         }
         saveIgnoreDuplicate(builder.build(), webClient.getClientId());
         log.info("已初始化 OAuth2 公共客户端: {}", webClient.getClientId());
+    }
+
+    private void syncPublicWebClient(RegisteredClient existing, List<String> redirectUris,
+            List<String> postLogoutRedirectUris) {
+        Set<String> missingRedirectUris = new LinkedHashSet<>(redirectUris);
+        missingRedirectUris.removeAll(existing.getRedirectUris());
+        Set<String> missingPostLogoutRedirectUris =
+                new LinkedHashSet<>(postLogoutRedirectUris);
+        missingPostLogoutRedirectUris.removeAll(existing.getPostLogoutRedirectUris());
+        if (missingRedirectUris.isEmpty() && missingPostLogoutRedirectUris.isEmpty()) {
+            return;
+        }
+        RegisteredClient updated = RegisteredClient.from(existing)
+                .redirectUris(uris -> uris.addAll(missingRedirectUris))
+                .postLogoutRedirectUris(uris -> uris.addAll(missingPostLogoutRedirectUris))
+                .build();
+        registeredClientRepository.save(updated);
+        log.info("已同步 OAuth2 公共客户端 {} 的回调地址: redirectUris={}, postLogoutRedirectUris={}",
+                existing.getClientId(), missingRedirectUris, missingPostLogoutRedirectUris);
     }
 
     private void seedServiceClient() {

@@ -36,7 +36,7 @@ public class OAuth2SecurityConfig {
         http.getConfigurer(OAuth2AuthorizationServerConfigurer.class)
                 .oidc(Customizer.withDefaults());
         http.exceptionHandling(exceptions -> exceptions.defaultAuthenticationEntryPointFor(
-                new LoginUrlAuthenticationEntryPoint("/login"),
+                new LoginUrlAuthenticationEntryPoint("/auth/login"),
                 new MediaTypeRequestMatcher(MediaType.TEXT_HTML)))
                 .oauth2ResourceServer(
                         resourceServer -> resourceServer.jwt(Customizer.withDefaults()));
@@ -49,7 +49,7 @@ public class OAuth2SecurityConfig {
             AuthenticationProvider omegaAuthenticationProvider) throws Exception {
         http.authorizeHttpRequests(authorize -> authorize
                 .requestMatchers(
-                        "/login",
+                        "/auth/login",
                         "/actuator/**",
                         "/initialize/**",
                         "/doc.html",
@@ -63,7 +63,7 @@ public class OAuth2SecurityConfig {
                 .permitAll()
                 .anyRequest().authenticated())
                 .authenticationProvider(omegaAuthenticationProvider)
-                .formLogin(form -> form.loginPage("/login").permitAll())
+                .formLogin(form -> form.loginPage("/auth/login").permitAll())
                 .logout(Customizer.withDefaults());
         return http.build();
     }

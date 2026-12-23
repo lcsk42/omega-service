@@ -32,8 +32,7 @@ class OAuth2SecurityConfigTest {
 
         String json = objectMapper.writeValueAsString(Collections.unmodifiableMap(metadata));
         Map<String, Object> restored = objectMapper.readValue(json,
-                new TypeReference<Map<String, Object>>() {
-                });
+                new TypeReference<Map<String, Object>>() {});
 
         @SuppressWarnings("unchecked")
         Map<String, Object> restoredClaims =

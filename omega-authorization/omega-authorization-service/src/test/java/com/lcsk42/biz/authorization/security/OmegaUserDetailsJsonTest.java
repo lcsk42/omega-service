@@ -47,8 +47,7 @@ class OmegaUserDetailsJsonTest {
         assertFalse(json.contains("{noop}secret"));
 
         Map<String, Object> restoredAttributes = objectMapper.readValue(json,
-                new TypeReference<Map<String, Object>>() {
-                });
+                new TypeReference<Map<String, Object>>() {});
         Object restoredAuthentication = restoredAttributes.get("java.security.Principal");
         assertInstanceOf(UsernamePasswordAuthenticationToken.class, restoredAuthentication);
 

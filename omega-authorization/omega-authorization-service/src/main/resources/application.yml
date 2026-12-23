@@ -36,9 +36,11 @@ framework:
       client-id: ${OAUTH2_WEB_CLIENT_ID:omega-web}
       redirect-uris:
         - ${OAUTH2_WEB_REDIRECT_URI:http://127.0.0.1:8080/login/oauth2/code/omega-web}
-        - http://localhost:3000/callback
+        - http://localhost/omega-ui/callback
+        - http://localhost:3000/omega-ui/callback
       post-logout-redirect-uris:
-        - http://localhost:3000/
+        - http://localhost/omega-ui/
+        - http://localhost:3000/omega-ui/
         - http://127.0.0.1:8080/
       scopes:
         - openid

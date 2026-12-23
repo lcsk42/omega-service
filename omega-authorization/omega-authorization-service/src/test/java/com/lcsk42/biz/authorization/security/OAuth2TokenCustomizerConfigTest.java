@@ -47,7 +47,7 @@ class OAuth2TokenCustomizerConfigTest {
                 .build();
 
         JwtEncodingContext context = JwtEncodingContext.with(
-                        JwsHeader.with(SignatureAlgorithm.RS256), JwtClaimsSet.builder())
+                JwsHeader.with(SignatureAlgorithm.RS256), JwtClaimsSet.builder())
                 .registeredClient(registeredClient)
                 .principal(authentication)
                 .authorizedScopes(Set.of("openid", "read"))
@@ -77,8 +77,7 @@ class OAuth2TokenCustomizerConfigTest {
 
         String json = objectMapper.writeValueAsString(Collections.unmodifiableMap(metadata));
         Map<String, Object> restored = objectMapper.readValue(json,
-                new TypeReference<Map<String, Object>>() {
-                });
+                new TypeReference<Map<String, Object>>() {});
 
         assertThat(restored).containsKeys("metadata.token.claims", "metadata.token.invalidated");
     }
